@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interview Prep — Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Lora:ital,wght@0,400;1,400;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ========== SIDEBAR ========== -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-mark">
+      <div class="logo-block">IP</div>
+      <div>
+        Interview Prep
+        <span>Dashboard v1.0</span>
+      </div>
+    </div>
+  </div>
+
+  <nav>
+    <div class="nav-section">
+      <div class="nav-label">Overview</div>
+      <div class="nav-item active" onclick="setNav(this)">
+        <span class="icon">◈</span> Dashboard
+      </div>
+      <div class="nav-item" onclick="setNav(this)">
+        <span class="icon">◉</span> Progress
+      </div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Preparation</div>
+      <div class="nav-item" onclick="setNav(this)">
+        <span class="icon">◎</span> Questions
+      </div>
+      <div class="nav-item" onclick="setNav(this)">
+        <span class="icon">◫</span> Mock Interview
+      </div>
+      <div class="nav-item" onclick="setNav(this)">
+        <span class="icon">◧</span> Notes
+      </div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Tracking</div>
+      <div class="nav-item" onclick="setNav(this)">
+        <span class="icon">◬</span> Companies
+      </div>
+      <div class="nav-item" onclick="setNav(this)">
+        <span class="icon">◷</span> Schedule
+      </div>
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="interview-date">Next Interview</div>
+    <div class="date-countdown" id="countdown">—</div>
+    <div class="date-label">days remaining</div>
+  </div>
+</aside>
+
+<!-- ========== MAIN CONTENT ========== -->
+<main class="main">
+
+  <!-- Top Bar -->
+  <div class="topbar anim-delay-1">
+    <div>
+      <div class="page-title">Your <em>Interview</em><br>Dashboard</div>
+      <div class="subtitle"><span class="live-dot"></span> &nbsp;Active Session</div>
+    </div>
+    <div class="today-date" id="topDate"></div>
+  </div>
+
+  <!-- Stats Row -->
+  <div class="stats-row">
+    <div class="stat-card yellow anim-delay-1">
+      <div class="stat-label">Questions Done</div>
+      <div class="stat-value" id="stat-done">0</div>
+      <div class="stat-sub">of <span id="stat-total">0</span> total</div>
+      <div class="stat-delta up" id="stat-delta">↑ 0 today</div>
+    </div>
+    <div class="stat-card orange anim-delay-2">
+      <div class="stat-label">Avg Confidence</div>
+      <div class="stat-value">74<span style="font-size:18px;color:var(--muted)">%</span></div>
+      <div class="stat-sub">across all topics</div>
+      <div class="stat-delta up">↑ 6% this week</div>
+    </div>
+    <div class="stat-card teal anim-delay-3">
+      <div class="stat-label">Topics Covered</div>
+      <div class="stat-value">8<span style="font-size:18px;color:var(--muted)">/12</span></div>
+      <div class="stat-sub">core topics done</div>
+      <div class="stat-delta up">↑ 2 this week</div>
+    </div>
+    <div class="stat-card red anim-delay-4">
+      <div class="stat-label">Weak Areas</div>
+      <div class="stat-value">3</div>
+      <div class="stat-sub">need review</div>
+      <div class="stat-delta down">↑ 1 flagged</div>
+    </div>
+  </div>
+
+  <!-- Row 1: Questions + Timer + Schedule -->
+  <div class="grid anim-delay-2">
+
+    <!-- Questions Panel -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">Practice Questions</div>
+        <button class="panel-action" onclick="openAddQuestion()">+ Add</button>
+      </div>
+      <div class="tabs">
+        <div class="tab active" onclick="filterQuestions('all', this)">All</div>
+        <div class="tab" onclick="filterQuestions('behavioral', this)">Behavioral</div>
+        <div class="tab" onclick="filterQuestions('technical', this)">Technical</div>
+        <div class="tab" onclick="filterQuestions('system', this)">System Design</div>
+      </div>
+      <div id="question-list"></div>
+    </div>
+
+    <!-- Right Column -->
+    <div style="display:flex;flex-direction:column;gap:24px">
+
+      <!-- Mock Timer -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Mock Timer</div>
+          <span style="font-size:10px;color:var(--muted)" id="timer-mode-label">INTERVIEW MODE</span>
+        </div>
+        <div class="timer-display" id="timer-display">30:00</div>
+        <div class="timer-label" id="timer-status">Ready to start</div>
+        <div class="timer-controls">
+          <button class="btn primary" onclick="toggleTimer()" id="timer-btn">START</button>
+          <button class="btn" onclick="resetTimer()">RESET</button>
+          <button class="btn" onclick="cycleMode()">MODE</button>
+        </div>
+      </div>
+
+      <!-- Today's Schedule -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Today's Plan</div>
+          <button class="panel-action">edit</button>
+        </div>
+        <div id="schedule-list"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Row 2: Topics + Companies + Notes/Activity -->
+  <div class="grid-3 anim-delay-3">
+
+    <!-- Topic Readiness -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">Topic Readiness</div>
+        <button class="panel-action">update</button>
+      </div>
+      <div id="topics-list"></div>
+    </div>
+
+    <!-- Companies -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">Companies</div>
+        <button class="panel-action" onclick="openAddCompany()">+ Add</button>
+      </div>
+      <div id="company-list"></div>
+    </div>
+
+    <!-- Notes + Heatmap -->
+    <div style="display:flex;flex-direction:column;gap:24px">
+      <div class="panel" style="flex:1">
+        <div class="panel-header">
+          <div class="panel-title">Quick Notes</div>
+        </div>
+        <textarea class="note-area"
+          placeholder="Jot down key concepts, tips, reminders...&#10;&#10;'Tell me about yourself' — keep under 2 mins."
+          id="quick-notes"></textarea>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Activity (26w)</div>
+        </div>
+        <div class="heatmap" id="heatmap"></div>
+        <div style="font-size:9px;color:var(--faint);margin-top:10px;letter-spacing:1px">LESS ■ ■ ■ ■ MORE</div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- ========== MODALS ========== -->
+
+<!-- Add Question Modal -->
+<div class="modal-backdrop" id="add-q-modal">
+  <div class="modal">
+    <div class="modal-title">
+      Add Question
+      <button class="modal-close" onclick="closeModal('add-q-modal')">✕</button>
+    </div>
+    <label class="field-label">Question</label>
+    <input class="field-input" id="new-q-text" placeholder="Enter interview question...">
+    <label class="field-label">Category</label>
+    <select class="field-select" id="new-q-cat">
+      <option value="behavioral">Behavioral</option>
+      <option value="technical">Technical</option>
+      <option value="system">System Design</option>
+    </select>
+    <label class="field-label">Difficulty</label>
+    <select class="field-select" id="new-q-diff">
+      <option value="easy">Easy</option>
+      <option value="medium">Medium</option>
+      <option value="hard">Hard</option>
+    </select>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">
+      <button class="btn" onclick="closeModal('add-q-modal')">Cancel</button>
+      <button class="btn primary" onclick="addQuestion()">Add Question</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Company Modal -->
+<div class="modal-backdrop" id="add-co-modal">
+  <div class="modal">
+    <div class="modal-title">
+      Add Company
+      <button class="modal-close" onclick="closeModal('add-co-modal')">✕</button>
+    </div>
+    <label class="field-label">Company Name</label>
+    <input class="field-input" id="new-co-name" placeholder="e.g. Stripe">
+    <label class="field-label">Role</label>
+    <input class="field-input" id="new-co-role" placeholder="e.g. Senior Frontend Engineer">
+    <label class="field-label">Stage</label>
+    <select class="field-select" id="new-co-stage">
+      <option value="applied">Applied</option>
+      <option value="screen">Phone Screen</option>
+      <option value="onsite">Onsite</option>
+      <option value="offer">Offer</option>
+    </select>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">
+      <button class="btn" onclick="closeModal('add-co-modal')">Cancel</button>
+      <button class="btn primary" onclick="addCompany()">Add Company</button>
+    </div>
+  </div>
+</div>
+
+<!-- JS linked at bottom so DOM is ready -->
+<script src="app.js"></script>
+
+</body>
+</html>
